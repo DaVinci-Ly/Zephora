@@ -37,7 +37,8 @@ SITE = {
     'lat': 32.1618621,
     'lng': 20.1157743,
     # البيانات القانونية — تظهر في الموقع فور تعبئتها
-    'cr': '1825',          # رقم السجل التجاري
+    'cr': '4662',          # رقم السجل التجاري
+    'importer': '1825',    # رقم سجل المستوردين
     'tax': '1685',         # الرقم الضريبي
     'chamber': '13/875',   # رقم القيد في الغرفة التجارية
     # رمز التحقق من Google Search Console (طريقة وسم HTML) — اتركه فارغًا إن وثّقت النطاق عبر DNS
@@ -78,7 +79,7 @@ UI = {
         f_products='المنتجات', f_company='الشركة', f_about='عن الشركة', f_faq='أسئلة شائعة', f_contact='تواصل',
         rights='جميع الحقوق محفوظة', dev='تصميم وتطوير', dev_name='ديوان البيانات الليبي',
         privacy='الخصوصية', terms='الشروط', legal_nav='روابط ختامية', crumbs_aria='مسار التنقّل',
-        cr='السجل التجاري', tax='الرقم الضريبي', reg_chamber='رقم القيد — {chamber_name}',
+        cr='السجل التجاري', importer='سجل المستوردين', tax='الرقم الضريبي', reg_chamber='رقم القيد — {chamber_name}',
         reg_name='الاسم القانوني', reg_hq='المقر', pending='يُضاف قريبًا',
         barrel='برميل ممتلئ بنسبة {pct}% يمثّل تركيز المادة',
         switch_label='English', switch_aria='Switch to English',
@@ -91,7 +92,7 @@ UI = {
         f_products='Products', f_company='Company', f_about='About us', f_faq='FAQ', f_contact='Contact',
         rights='All rights reserved.', dev='Design and development by', dev_name='Libyan Data Diwan',
         privacy='Privacy', terms='Terms', legal_nav='Legal links', crumbs_aria='Breadcrumb',
-        cr='Commercial registry', tax='Tax number', reg_chamber='Chamber membership — {chamber_name}',
+        cr='Commercial registry', importer='Importer registry', tax='Tax number', reg_chamber='Chamber membership — {chamber_name}',
         reg_name='Legal name', reg_hq='Location', pending='Coming soon',
         barrel='Barrel filled to {pct}%, showing the concentration of the product',
         switch_label='العربية', switch_aria='التبديل إلى العربية',
@@ -107,8 +108,8 @@ PAGES = [
     dict(src='home', out='index.html', nav='home', schema='org', website=True,
          title=L('زيفورا لاستيراد المواد الخام | SLES وLABSA وهيبوكلوريت الصوديوم في ليبيا',
                  'Zephora | SLES, LABSA & Sodium Hypochlorite Supplier in Libya'),
-         desc=L('زيفورا تستورد مواد خام لصناعة المنظّفات في بنغازي: SLES 70% من الصين، وLABSA 96% من السعودية، وهيبوكلوريت الصوديوم 12% من مصر',
-                'Zephora imports raw materials for detergents in Benghazi, Libya: SLES 70% from China, LABSA 96% from Saudi Arabia, and sodium hypochlorite 12% from Egypt.')),
+         desc=L('زيفورا تستورد مواد خام لصناعة المنظّفات في بنغازي: SLES 70% من الصين، وLABSA 96% من السعودية، وهيبوكلوريت الصوديوم 12% من الصين',
+                'Zephora imports raw materials for detergents in Benghazi, Libya: SLES 70% from China, LABSA 96% from Saudi Arabia, and sodium hypochlorite 12% from China.')),
     dict(src='products', out='products.html', nav='products', crumb=L('المنتجات', 'Products'),
          title=L('المنتجات: SLES وLABSA وهيبوكلوريت الصوديوم | زيفورا',
                  'Products: SLES, LABSA & Sodium Hypochlorite | Zephora'),
@@ -128,8 +129,8 @@ PAGES = [
          crumb=L('هيبوكلوريت الصوديوم 12%', 'Sodium Hypochlorite 12%'),
          title=L('هيبوكلوريت الصوديوم 12% (الكلور السائل) | زيفورا',
                  'Sodium Hypochlorite 12% (Liquid Chlorine) | Zephora'),
-         desc=L('هيبوكلوريت الصوديوم 12% من مصر لمعالجة المياه والتعقيم وصناعة الكلور المنزلي. معلومات عن المواصفات والتخفيف والسلامة',
-                'Sodium hypochlorite 12% from Egypt for water treatment, disinfection and household bleach production. Specifications, dilution and safety instructions.')),
+         desc=L('هيبوكلوريت الصوديوم 12% من الصين لمعالجة المياه والتعقيم وصناعة الكلور المنزلي. معلومات عن المواصفات والتخفيف والسلامة',
+                'Sodium hypochlorite 12% from China for water treatment, disinfection and household bleach production. Specifications, dilution and safety instructions.')),
     dict(src='about', out='about.html', nav='about', schema='org', crumb=L('عن الشركة', 'About'),
          title=L('عن الشركة | زيفورا لاستيراد المواد الخام والكيميائية',
                  'About Us | Zephora Raw Materials & Chemicals Import'),
@@ -370,7 +371,7 @@ def header(page, lang, root, base):
 def footer(page, lang, root, base):
     s, ui = S(lang), UI[lang]
     legal = [s['legal_name']]
-    for key, label in (('cr', ui['cr']), ('tax', ui['tax']), ('chamber', s['chamber_name'])):
+    for key, label in (('cr', ui['cr']), ('importer', ui['importer']), ('tax', ui['tax']), ('chamber', s['chamber_name'])):
         if SITE[key]:
             legal.append(f'{label}: <span class="latin">{SITE[key]}</span>')
     legal_html = ''.join(f'<span>{x}</span>' for x in legal)
@@ -471,7 +472,7 @@ def isolate_numbers(html):
 def registry_rows(lang):
     s, ui = S(lang), UI[lang]
     rows = [(ui['reg_name'], s['legal_name'], False)]
-    for key, label in (('cr', ui['cr']), ('tax', ui['tax']), ('chamber', ui['reg_chamber'].format(chamber_name=s['chamber_name']))):
+    for key, label in (('cr', ui['cr']), ('importer', ui['importer']), ('tax', ui['tax']), ('chamber', ui['reg_chamber'].format(chamber_name=s['chamber_name']))):
         rows.append((label, SITE[key], True))
     rows.append((ui['reg_hq'], s['city'], False))
     out = []
